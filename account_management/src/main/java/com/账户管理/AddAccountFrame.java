@@ -1,0 +1,77 @@
+package com.账户管理;
+
+import com.example.Database;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+public class AddAccountFrame extends JFrame {
+    private JTextField nameField;
+    private JComboBox<String> typeBox;
+    private JTextField balanceField;
+
+    public AddAccountFrame() {
+        setTitle("添加账户");
+        setSize(400, 300);
+        setLocationRelativeTo(null);
+        setLayout(new GridLayout(4, 2));
+
+        add(new JLabel("账户名称:"));
+        nameField = new JTextField();
+        add(nameField);
+
+        add(new JLabel("账户类型:"));
+        String[] types = {"现金", "储蓄卡", "信用卡", "虚拟账户", "投资账户"};
+        typeBox = new JComboBox<>(types);
+        add(typeBox);
+
+        add(new JLabel("余额:"));
+        balanceField = new JTextField();
+        add(balanceField);
+
+        JButton addButton = new JButton("添加");
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                addAccount();
+            }
+        });
+        add(addButton);
+
+        JButton cancelButton = new JButton("取消");
+        cancelButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+            }
+        });
+        add(cancelButton);
+    }
+
+    private void addAccount() {
+        String name = nameField.getText();
+        String type = (String) typeBox.getSelectedItem();
+        String balance = balanceField.getText();
+
+        try (Connection conn = Database.getConnection()) {
+            String sql = "INSERT INTO accounts (name, type, balance) VALUES (?, ?, ?)";
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, name);
+            stmt.setString(2, type);
+            stmt.setBigDecimal(3, new BigDecimal(balance));
+            stmt.executeUpdate();
+            JOptionPane.showMessageDialog(this, "账户添加成功！");
+            dispose();
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, "添加账户失败: " + ex.getMessage());
+        }
+    }
+}
+
